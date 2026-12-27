@@ -21,6 +21,8 @@ export default function Home() {
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const active = useMemo(() => conversations.find((c) => c.id === activeId), [conversations, activeId]);
@@ -77,23 +79,41 @@ export default function Home() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
 
-  function speak(text: string) {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1;
-    utterance.pitch = 0.92;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utterance);
+  async function speak(text: string) {
+    try {
+      audioRef.current?.pause();
+      if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+      const response = await fetch("/api/speech", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "ElevenLabs speech request failed.");
+      }
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      audioUrlRef.current = audioUrl;
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => { setSpeaking(false); URL.revokeObjectURL(audioUrl); };
+      audio.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      await audio.play();
+    } catch (error) {
+      setSpeaking(false);
+      console.error("ULTRON voice error:", error);
+      alert(error instanceof Error ? error.message : "Could not play ULTRON's voice.");
+    }
   }
 
   function toggleVoiceMode() {
     setVoiceMode((enabled) => {
       if (enabled) {
         recognitionRef.current?.stop();
-        window.speechSynthesis?.cancel();
+        audioRef.current?.pause();
+        if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
         setListening(false);
         setSpeaking(false);
       }
