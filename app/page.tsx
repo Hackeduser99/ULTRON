@@ -18,6 +18,7 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [startupActive, setStartupActive] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
@@ -79,6 +80,18 @@ export default function Home() {
     boot().catch((error) => { console.error(error); if (alive) setLoading(false); });
     return () => { alive = false; };
   }, [router, supabase]);
+
+  useEffect(() => {
+    if (loading) return;
+    setStartupActive(true);
+    const startupAudio = new Audio("/ultron-startup.mp3");
+    startupAudio.volume = 0.82;
+    void startupAudio.play().catch(() => {
+      // Browser autoplay policies may block sound until the user interacts with the page.
+    });
+    const timer = window.setTimeout(() => setStartupActive(false), 2900);
+    return () => { window.clearTimeout(timer); startupAudio.pause(); startupAudio.currentTime = 0; };
+  }, [loading]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
 
@@ -331,9 +344,10 @@ export default function Home() {
     router.refresh();
   }
 
-  if (loading) return <main className="loading-shell"><div className="orb-core" /><p>CONNECTING TO ULTRON...</p></main>;
+  if (loading) return <main className="loading-shell"><div className="startup-word startup-word-loading">ULTRON</div></main>;
 
   return <main className={sidebarCollapsed ? "shell sidebar-collapsed" : "shell"}>
+    {startupActive && <div className="startup-reveal" aria-label="ULTRON"><div className="startup-word">ULTRON</div><div className="startup-rule" /></div>}
     <aside className={menuOpen ? "sidebar open" : "sidebar"}>
       <div className="brand"><div className="brand-mark"><span>U</span></div><div><b>ULTRON</b><small>PERSONAL INTELLIGENCE</small></div></div>
       <button className="new-chat" onClick={newChat}><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
