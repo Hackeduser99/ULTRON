@@ -18,6 +18,10 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState("");
+  const [voiceMode, setVoiceMode] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const recognitionRef = useRef<any>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const active = useMemo(() => conversations.find((c) => c.id === activeId), [conversations, activeId]);
 
@@ -72,6 +76,69 @@ export default function Home() {
   }, [router, supabase]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
+
+  function speak(text: string) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1;
+    utterance.pitch = 0.92;
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function toggleVoiceMode() {
+    setVoiceMode((enabled) => {
+      if (enabled) {
+        recognitionRef.current?.stop();
+        window.speechSynthesis?.cancel();
+        setListening(false);
+        setSpeaking(false);
+      }
+      return !enabled;
+    });
+  }
+
+  function startListening() {
+    const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognitionAPI) {
+      alert("Voice input is not supported in this browser. Try the latest Google Chrome.");
+      return;
+    }
+    if (listening) {
+      recognitionRef.current?.stop();
+      setListening(false);
+      return;
+    }
+    const recognition = new SpeechRecognitionAPI();
+    recognition.lang = "en-IN";
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognitionRef.current = recognition;
+    let finalTranscript = "";
+    recognition.onstart = () => setListening(true);
+    recognition.onresult = (event: any) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const part = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalTranscript += part + " ";
+        else interim += part;
+      }
+      setInput((finalTranscript + interim).trim());
+    };
+    recognition.onerror = (event: any) => {
+      setListening(false);
+      if (event.error !== "no-speech" && event.error !== "aborted") alert("Microphone error: " + event.error);
+    };
+    recognition.onend = () => {
+      setListening(false);
+      const spoken = finalTranscript.trim();
+      if (spoken) void send(undefined, spoken);
+    };
+    recognition.start();
+  }
 
   async function newChat() {
     const { data: { user } } = await supabase.auth.getUser();
@@ -146,6 +213,7 @@ export default function Home() {
       if (assistantError) throw assistantError;
       const answer: Message = { role: "assistant", content: reply, id: savedAssistantMessage.id };
       setConversations((old) => old.map((c) => c.id === conversationId ? { ...c, updatedAt: Date.now(), messages: [...c.messages, answer] } : c));
+      if (voiceMode) speak(reply);
       await supabase.from("ultron_conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Please try again.";
@@ -200,7 +268,7 @@ export default function Home() {
         <button onClick={() => send(undefined, "Help me brainstorm a project idea.")}><span>✳</span><b>Build an idea</b><small>Explore a project or startup concept</small><i>↗</i></button>
         <button onClick={() => send(undefined, "Help me research a topic and identify what to verify.")}><span>◎</span><b>Think it through</b><small>Research, compare, decide</small><i>↗</i></button>
       </div></div> : <div className="messages">{active.messages.map((m) => <article className={m.role === "user" ? "message user-message" : "message assistant-message"} key={m.id}>{m.role === "assistant" && <div className="message-avatar">U</div>}<div className="message-content"><div className="message-label">{m.role === "user" ? "YOU" : "ULTRON"}</div><div className="message-text">{m.content}</div></div></article>)}{busy && <div className="message assistant-message"><div className="message-avatar">U</div><div className="message-content"><div className="message-label">ULTRON</div><div className="typing"><i/><i/><i/></div></div></div>}<div ref={endRef} /></div>}</div>
-      <div className="composer-area"><form className="composer" onSubmit={(e) => send(e)}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="Message ULTRON... (or: Remember this: ...)" rows={1} /><div className="composer-bottom"><div className="composer-hint"><span>↵</span> to send <span>⇧ ↵</span> for new line</div><button className="send-button" type="submit" disabled={!input.trim() || busy}>{busy ? <span className="spinner"/> : "↑"}</button></div></form><div className="disclaimer">Chats sync to your private account. Memories are saved only when you explicitly ask.</div></div>
+      <div className="composer-area"><form className="composer" onSubmit={(e) => send(e)}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="Message ULTRON... (or: Remember this: ...)" rows={1} /><div className="composer-bottom"><div className="composer-actions"><button type="button" className={voiceMode ? "voice-toggle active" : "voice-toggle"} onClick={toggleVoiceMode} title="Toggle voice mode">◖ {voiceMode ? "VOICE ON" : "VOICE MODE"}</button><button type="button" className={listening ? "mic-button listening" : "mic-button"} onClick={startListening} title={listening ? "Stop listening" : "Speak to ULTRON"} disabled={busy}> {listening ? "■" : "🎙"} </button>{speaking && <span className="speaking-label">ULTRON SPEAKING</span>}<span className="composer-hint"><span>↵</span> to send <span>⇧ ↵</span> for new line</span></div><button className="send-button" type="submit" disabled={!input.trim() || busy}>{busy ? <span className="spinner"/> : "↑"}</button></div></form><div className="disclaimer">Chats sync to your private account. Memories are saved only when you explicitly ask.</div></div>
     </section>
   </main>;
 }
