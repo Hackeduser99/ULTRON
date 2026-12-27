@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 
-const DAMIAN_VOICE_ID = "Vep3bcB7LhKa3wfjMiI6";
+const ULTRON_VOICE_ID = "Xsj4a46g1pgWQsLt3zdk";
 
 function getProviderMessage(raw: string) {
   try {
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     }
 
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${DAMIAN_VOICE_ID}?output_format=mp3_44100_128`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${ULTRON_VOICE_ID}?output_format=mp3_44100_128`,
       {
         method: "POST",
         headers: {
