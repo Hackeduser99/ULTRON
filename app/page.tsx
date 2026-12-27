@@ -18,6 +18,8 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [introActive, setIntroActive] = useState(false);
+  const introAudioRef = useRef<HTMLAudioElement | null>(null);
   const [userEmail, setUserEmail] = useState("");
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
@@ -325,6 +327,21 @@ export default function Home() {
     }
   }
 
+  async function activateUltron() {
+    if (introActive) return;
+    setIntroActive(true);
+    const audio = new Audio("/ultron-startup.mp3");
+    introAudioRef.current = audio;
+    audio.volume = 0.82;
+    void audio.play().catch((error) => console.warn("ULTRON intro audio could not play:", error));
+    window.setTimeout(() => {
+      audio.pause();
+      audio.currentTime = 0;
+      introAudioRef.current = null;
+      setIntroActive(false);
+    }, 3000);
+  }
+
   async function signOut() {
     await supabase.auth.signOut();
     router.replace("/login");
@@ -334,6 +351,7 @@ export default function Home() {
   if (loading) return <main className="loading-shell"><div className="orb-core" /><p>CONNECTING TO ULTRON...</p></main>;
 
   return <main className={sidebarCollapsed ? "shell sidebar-collapsed" : "shell"}>
+    {introActive && <div className="ultron-intro" role="status" aria-label="ULTRON activation sequence"><div className="intro-grid" /><div className="intro-vignette" /><div className="intro-content"><div className="intro-overline"><i /> PERSONAL INTELLIGENCE SYSTEM <i /></div><h1 className="intro-word">ULTRON</h1><div className="intro-line" /><p className="intro-status">SYSTEM ONLINE <span>／</span> ACCESS GRANTED</p></div><div className="intro-corner intro-corner-left">U / 07.0</div><div className="intro-corner intro-corner-right">SECURE SESSION ESTABLISHED</div></div>}
     <aside className={menuOpen ? "sidebar open" : "sidebar"}>
       <div className="brand"><div className="brand-mark"><span>U</span></div><div><b>ULTRON</b><small>PERSONAL INTELLIGENCE</small></div></div>
       <button className="new-chat" onClick={newChat}><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
@@ -343,7 +361,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="profile"><div className="avatar">U</div><div className="profile-copy"><b>Owner account</b><small>{userEmail}</small></div><button className="signout" onClick={signOut} title="Sign out">↗</button></div></div>
     </aside>
     <section className="main-panel">
-      <header className="topbar"><button className="sidebar-toggle" type="button" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMenuOpen(!menuOpen); else setSidebarCollapsed(!sidebarCollapsed); }} aria-label="Toggle sidebar" title="Toggle sidebar">{sidebarCollapsed ? "☰" : "⟨"}</button><div className="breadcrumb">ULTRON <span>/</span> <b>COMMAND CENTER</b></div><div className="top-right"><span className="system-status"><i /> CLOUD SYNC ON</span><div className="top-avatar">U</div></div></header>
+      <header className="topbar"><button className="sidebar-toggle" type="button" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMenuOpen(!menuOpen); else setSidebarCollapsed(!sidebarCollapsed); }} aria-label="Toggle sidebar" title="Toggle sidebar">{sidebarCollapsed ? "☰" : "⟨"}</button><div className="breadcrumb">ULTRON <span>/</span> <b>COMMAND CENTER</b></div><div className="top-right"><button type="button" className="activate-button" onClick={activateUltron} disabled={introActive}><span className="activate-symbol">◈</span> ACTIVATE</button><span className="system-status"><i /> CLOUD SYNC ON</span><div className="top-avatar">U</div></div></header>
       <div className="conversation">{!active?.messages.length ? <div className="hud-dashboard">
         <div className="hud-topline"><span>ULTRON / ARTIFICIAL INTELLIGENCE</span><span>OS 7.0 <i className="hud-live-dot"/> SYSTEM READY</span></div>
         <div className="hud-grid">
