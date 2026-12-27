@@ -521,3 +521,25 @@ html,body{height:100%;overflow:hidden;background:#070707}
 @keyframes introLineSweep{to{transform:translateX(100%)}}
 @media(max-width:520px){.intro-overline{font-size:7px;letter-spacing:1.8px}.intro-corner{font-size:7px;bottom:18px}.intro-corner-left{left:16px}.intro-corner-right{right:16px}}
 @media(prefers-reduced-motion:reduce){.ultron-intro *{animation:none!important}}
+
+
+/* Cinematic dashboard activation control */
+.activate-button{
+  display:inline-flex;align-items:center;justify-content:center;gap:12px;
+  margin-top:24px;padding:13px 27px;min-width:178px;
+  border:1px solid #8e3541;border-radius:3px;
+  background:linear-gradient(180deg,#281116,#130b0d);
+  color:#f0dfe1;font:10px 'DM Mono',monospace;font-weight:600;
+  letter-spacing:3px;cursor:pointer;
+  box-shadow:0 0 24px #a52a3a20,inset 0 0 18px #a52a3a0d;
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .2s;
+}
+.activate-button:hover:not(:disabled){
+  background:linear-gradient(180deg,#431720,#1b0c10);
+  border-color:#d35462;box-shadow:0 0 30px #c83b4a38,inset 0 0 18px #a52a3a18;
+  transform:translateY(-2px);
+}
+.activate-button:disabled{opacity:.65;cursor:default}
+.activate-symbol{color:#e05a68;font-size:15px}
+.activate-arrow{color:#a94b57;font-size:13px;margin-left:3px}
+@media(max-width:520px){.activate-button{margin-top:20px;padding:12px 22px}}
