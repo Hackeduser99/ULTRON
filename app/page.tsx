@@ -109,6 +109,8 @@ export default function Home() {
     utterance.onerror = () => { setSpeaking(false); scheduleListening(); };
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
+    // Listen while speaking; recognized user speech will stop playback below.
+    if (voiceModeRef.current) startListening(true);
   }
 
   async function speak(text: string) {
@@ -140,6 +142,8 @@ export default function Home() {
       };
       setSpeaking(true);
       await audio.play();
+      // Keep speech recognition active during playback so the user can barge in naturally.
+      if (voiceModeRef.current) startListening(true);
     } catch (error) {
       console.warn("ULTRON: Cloud voice unavailable; using browser voice.", error);
       speakWithBrowser(text);
@@ -197,6 +201,14 @@ export default function Home() {
         else interim += part;
       }
       setInput((finalTranscript + interim).trim());
+      // Barge-in: stop ULTRON as soon as the browser detects the user's voice.
+      if (interim.trim() || finalTranscript.trim()) {
+        const audioPlaying = !!audioRef.current && !audioRef.current.paused && !audioRef.current.ended;
+        const browserVoicePlaying = "speechSynthesis" in window && window.speechSynthesis.speaking;
+        if (audioPlaying) audioRef.current?.pause();
+        if (browserVoicePlaying) window.speechSynthesis.cancel();
+        if (audioPlaying || browserVoicePlaying) setSpeaking(false);
+      }
     };
     recognition.onerror = (event: any) => {
       setListening(false);
