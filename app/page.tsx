@@ -24,6 +24,7 @@ export default function Home() {
   const [voiceMode, setVoiceMode] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
   const recognitionRef = useRef<any>(null);
@@ -92,31 +93,8 @@ export default function Home() {
     }, delay);
   }
 
-  function speakWithBrowser(text: string) {
-    if (!("speechSynthesis" in window)) {
-      setSpeaking(false);
-      console.error("ULTRON: browser speech synthesis is not supported.");
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const preferredVoice = voices.find((voice) => voice.lang.toLowerCase() === "en-in")
-      ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("en-"));
-    if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.lang = "en-IN";
-    utterance.rate = 0.94;
-    utterance.pitch = 0.82;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => { setSpeaking(false); scheduleListening(); };
-    utterance.onerror = () => { setSpeaking(false); scheduleListening(); };
-    setSpeaking(true);
-    window.speechSynthesis.speak(utterance);
-    // Listen while speaking; recognized user speech will stop playback below.
-    if (voiceModeRef.current) startListening(true);
-  }
-
   async function speak(text: string) {
+    setVoiceError("");
     try {
       window.speechSynthesis?.cancel();
       audioRef.current?.pause();
@@ -140,16 +118,20 @@ export default function Home() {
       audio.onerror = () => {
         setSpeaking(false);
         URL.revokeObjectURL(audioUrl);
-        console.warn("ULTRON: Cartesia playback failed; using browser voice.");
-        speakWithBrowser(text);
+        setVoiceError("Cartesia audio playback failed. Original voice unavailable.");
+        console.error("ULTRON: Cartesia playback failed; browser fallback disabled.");
+        scheduleListening();
       };
       setSpeaking(true);
       await audio.play();
       // Keep speech recognition active during playback so the user can barge in naturally.
       if (voiceModeRef.current) startListening(true);
     } catch (error) {
-      console.warn("ULTRON: Cloud voice unavailable; using browser voice.", error);
-      speakWithBrowser(text);
+      setSpeaking(false);
+      const message = error instanceof Error ? error.message : "Cartesia voice request failed.";
+      setVoiceError(message);
+      console.error("ULTRON: Cartesia unavailable; browser fallback disabled.", error);
+      scheduleListening();
     }
   }
 
@@ -386,7 +368,7 @@ export default function Home() {
         </div>
         <div className="hud-footer"><span>ULTRON OS / PERSONAL INTELLIGENCE</span><span>SECURE SESSION <i/> ENCRYPTED</span></div>
       </div> : <div className="messages">{active.messages.map((m) => <article className={m.role === "user" ? "message user-message" : "message assistant-message"} key={m.id}>{m.role === "assistant" && <div className="message-avatar">U</div>}<div className="message-content"><div className="message-label">{m.role === "user" ? "YOU" : "ULTRON"}</div><div className="message-text">{m.content}</div></div></article>)}{busy && <div className="message assistant-message"><div className="message-avatar">U</div><div className="message-content"><div className="message-label">ULTRON</div><div className="typing"><i/><i/><i/></div></div></div>}<div ref={endRef} /></div>}</div>
-      <div className={voiceMode ? "composer-area live-voice-area" : "composer-area"}>{voiceMode && <div className="live-voice-status"><span className={listening ? "live-pulse listening" : speaking ? "live-pulse speaking" : "live-pulse"} />{listening ? "ULTRON IS LISTENING — SPEAK NATURALLY" : speaking ? "ULTRON IS SPEAKING" : "VOICE SESSION ACTIVE"}<button type="button" onClick={toggleVoiceMode}>END SESSION</button></div>}<form className="composer" onSubmit={(e) => send(e)}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="Message ULTRON... (or: Remember this: ...)" rows={1} /><div className="composer-bottom"><div className="composer-actions"><button type="button" className={voiceMode ? "voice-toggle active" : "voice-toggle"} onClick={toggleVoiceMode} title="Toggle voice mode">◖ {voiceMode ? "VOICE ON" : "VOICE MODE"}</button><button type="button" className={listening ? "mic-button listening" : "mic-button"} onClick={() => startListening()} title={listening ? "Stop listening" : "Speak to ULTRON"} disabled={busy}> {listening ? "■" : "🎙"} </button>{speaking && <span className="speaking-label">ULTRON SPEAKING</span>}<span className="composer-hint"><span>↵</span> to send <span>⇧ ↵</span> for new line</span></div><button className="send-button" type="submit" disabled={!input.trim() || busy}>{busy ? <span className="spinner"/> : "↑"}</button></div></form><div className="disclaimer">Chats sync to your private account. Memories are saved only when you explicitly ask.</div></div>
+      <div className={voiceMode ? "composer-area live-voice-area" : "composer-area"}>{voiceMode && <div className="live-voice-status"><span className={listening ? "live-pulse listening" : speaking ? "live-pulse speaking" : "live-pulse"} />{voiceError ? "ORIGINAL VOICE UNAVAILABLE — " + voiceError : listening ? "ULTRON IS LISTENING — SPEAK NATURALLY" : speaking ? "ULTRON IS SPEAKING" : "VOICE SESSION ACTIVE"}<button type="button" onClick={toggleVoiceMode}>END SESSION</button></div>}<form className="composer" onSubmit={(e) => send(e)}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }} placeholder="Message ULTRON... (or: Remember this: ...)" rows={1} /><div className="composer-bottom"><div className="composer-actions"><button type="button" className={voiceMode ? "voice-toggle active" : "voice-toggle"} onClick={toggleVoiceMode} title="Toggle voice mode">◖ {voiceMode ? "VOICE ON" : "VOICE MODE"}</button><button type="button" className={listening ? "mic-button listening" : "mic-button"} onClick={() => startListening()} title={listening ? "Stop listening" : "Speak to ULTRON"} disabled={busy}> {listening ? "■" : "🎙"} </button>{speaking && <span className="speaking-label">ULTRON SPEAKING</span>}<span className="composer-hint"><span>↵</span> to send <span>⇧ ↵</span> for new line</span></div><button className="send-button" type="submit" disabled={!input.trim() || busy}>{busy ? <span className="spinner"/> : "↑"}</button></div></form><div className="disclaimer">Chats sync to your private account. Memories are saved only when you explicitly ask.</div></div>
     </section>
   </main>;
 }
