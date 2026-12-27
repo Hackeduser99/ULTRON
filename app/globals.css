@@ -34,3 +34,6 @@
 .loading-shell .orb-core{width:34px;height:34px}
 .profile-copy{min-width:0;flex:1}.profile-copy small{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .signout{border:1px solid #303746;background:#141923;color:#aeb7c7;border-radius:7px;width:29px;height:29px}
+
+
+.composer-actions{display:flex;align-items:center;gap:8px;min-width:0}.voice-toggle,.mic-button{height:29px;border:1px solid #343c4b;border-radius:7px;background:#171c27;color:#9ca7b8;font:9px 'DM Mono';letter-spacing:.7px;padding:0 9px}.voice-toggle.active{border-color:#91414d;background:#2a151d;color:#ff8792;box-shadow:0 0 14px #ff3b4e20}.mic-button{width:31px;padding:0;font-size:13px}.mic-button.listening{border-color:#ff5969;background:#4a1822;color:#fff;animation:micPulse 1.1s infinite}.mic-button:disabled{opacity:.4;cursor:not-allowed}.speaking-label{font:8px 'DM Mono';letter-spacing:.7px;color:#ff8792;white-space:nowrap}@keyframes micPulse{50%{box-shadow:0 0 0 5px #ff3b4e20}}@media(max-width:520px){.composer-actions{gap:5px}.voice-toggle{padding:0 6px;font-size:8px}.composer-hint{display:none}.speaking-label{display:none}}
