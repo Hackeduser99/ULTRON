@@ -110,6 +110,7 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
+        cache: "no-store",
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -130,7 +131,7 @@ export default function Home() {
       setSpeaking(true);
       await audio.play();
     } catch (error) {
-      console.warn("ULTRON: Cartesia unavailable; using browser voice.", error);
+      console.warn("ULTRON: Cloud voice unavailable; using browser voice.", error);
       speakWithBrowser(text);
     }
   }
