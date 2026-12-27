@@ -85,6 +85,7 @@ export async function POST(request: Request) {
       headers: {
         "Content-Type": "audio/mpeg",
         "Cache-Control": "no-store",
+        "X-ULTRON-TTS-Provider": "Cartesia",
       },
     });
   } catch (error) {
