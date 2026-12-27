@@ -5,6 +5,21 @@ export const runtime = "nodejs";
 
 const DAMIAN_VOICE_ID = "Vep3bcB7LhKa3wfjMiI6";
 
+function getProviderMessage(raw: string) {
+  try {
+    const data = JSON.parse(raw);
+    const detail = data?.detail;
+    if (typeof detail === "string") return detail;
+    if (typeof detail?.message === "string") return detail.message;
+    if (typeof detail?.status === "string") return detail.status;
+    if (typeof data?.message === "string") return data.message;
+    if (typeof data?.error === "string") return data.error;
+  } catch {
+    // Provider did not return JSON; avoid exposing an arbitrary HTML error page.
+  }
+  return "The provider did not return a readable error message.";
+}
+
 export async function POST(request: Request) {
   try {
     const supabase = await createClient();
@@ -53,9 +68,17 @@ export async function POST(request: Request) {
 
     if (!response.ok) {
       const details = await response.text();
-      console.error("ElevenLabs TTS error:", response.status, details.slice(0, 500));
+      const providerMessage = getProviderMessage(details);
+      console.error("ElevenLabs TTS error:", response.status, providerMessage);
+      const hint =
+        response.status === 401 ? "Check that the API key is valid." :
+        response.status === 403 ? "Check Text to Speech API access and whether this voice is available to your account." :
+        response.status === 404 ? "Check that the selected voice ID is available." :
+        response.status === 422 ? "Check the selected voice and model compatibility." :
+        response.status === 429 ? "Check your ElevenLabs credits, plan limits, and rate limits." :
+        "Check the ElevenLabs account and API settings.";
       return NextResponse.json(
-        { error: response.status === 401 ? "ElevenLabs API key was rejected." : "ElevenLabs could not generate audio. Check your account access and usage limits." },
+        { error: `ElevenLabs error ${response.status}: ${providerMessage} ${hint}` },
         { status: response.status >= 500 ? 502 : response.status }
       );
     }
