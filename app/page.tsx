@@ -361,7 +361,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="profile"><div className="avatar">U</div><div className="profile-copy"><b>Owner account</b><small>{userEmail}</small></div><button className="signout" onClick={signOut} title="Sign out">↗</button></div></div>
     </aside>
     <section className="main-panel">
-      <header className="topbar"><button className="sidebar-toggle" type="button" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMenuOpen(!menuOpen); else setSidebarCollapsed(!sidebarCollapsed); }} aria-label="Toggle sidebar" title="Toggle sidebar">{sidebarCollapsed ? "☰" : "⟨"}</button><div className="breadcrumb">ULTRON <span>/</span> <b>COMMAND CENTER</b></div><div className="top-right"><button type="button" className="activate-button" onClick={activateUltron} disabled={introActive}><span className="activate-symbol">◈</span> ACTIVATE</button><span className="system-status"><i /> CLOUD SYNC ON</span><div className="top-avatar">U</div></div></header>
+      <header className="topbar"><button className="sidebar-toggle" type="button" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMenuOpen(!menuOpen); else setSidebarCollapsed(!sidebarCollapsed); }} aria-label="Toggle sidebar" title="Toggle sidebar">{sidebarCollapsed ? "☰" : "⟨"}</button><div className="breadcrumb">ULTRON <span>/</span> <b>COMMAND CENTER</b></div><div className="top-right"><span className="system-status"><i /> CLOUD SYNC ON</span><div className="top-avatar">U</div></div></header>
       <div className="conversation">{!active?.messages.length ? <div className="hud-dashboard">
         <div className="hud-topline"><span>ULTRON / ARTIFICIAL INTELLIGENCE</span><span>OS 7.0 <i className="hud-live-dot"/> SYSTEM READY</span></div>
         <div className="hud-grid">
@@ -375,6 +375,7 @@ export default function Home() {
             <div className="hud-reactor"><div className="reactor-ring reactor-ring-a"/><div className="reactor-ring reactor-ring-b"/><div className="reactor-ring reactor-ring-c"/><div className="reactor-crosshair"/><div className="reactor-core"><div className="core-inner"/><div className="core-axis core-axis-one"/><div className="core-axis core-axis-two"/></div><div className="reactor-caption">ULTRON <span>CORE</span></div></div>
             <div className="hud-motto">INTELLIGENCE IS THE <b>ULTIMATE ADVANTAGE.</b></div>
             <div className="hud-center-sub">Awaiting your instruction.</div>
+            <button type="button" className="activate-button" onClick={activateUltron} disabled={introActive}><span className="activate-symbol">◈</span> ACTIVATE</button>
             <div className="hud-quick-actions"><button onClick={() => send(undefined,"Analyze my current priorities and recommend the best next step.")}>ANALYZE</button><button onClick={() => send(undefined,"Help me develop and build an idea.")}>BUILD</button><button onClick={() => send(undefined,"Research a topic and give me a strategic summary.")}>RESEARCH</button></div>
           </div>
           <div className="hud-column hud-right">
