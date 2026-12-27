@@ -179,11 +179,8 @@ export default function Home() {
       alert("Voice input is not supported in this browser. Try the latest Google Chrome.");
       return;
     }
-    if (listening) {
-      if (!automatic) {
-        recognitionRef.current?.stop();
-        setListening(false);
-      }
+    if (recognitionRef.current) {
+      if (!automatic) recognitionRef.current.stop();
       return;
     }
     const recognition = new SpeechRecognitionAPI();
@@ -215,6 +212,7 @@ export default function Home() {
       if (event.error !== "no-speech" && event.error !== "aborted") alert("Microphone error: " + event.error);
     };
     recognition.onend = () => {
+      if (recognitionRef.current === recognition) recognitionRef.current = null;
       setListening(false);
       const spoken = finalTranscript.trim();
       if (spoken) void send(undefined, spoken);
