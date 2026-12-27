@@ -113,7 +113,7 @@ export default function Home() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || `ElevenLabs request failed (${response.status}).`);
+        throw new Error(data.error || `Cartesia request failed (${response.status}).`);
       }
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
@@ -124,13 +124,13 @@ export default function Home() {
       audio.onerror = () => {
         setSpeaking(false);
         URL.revokeObjectURL(audioUrl);
-        console.warn("ULTRON: ElevenLabs playback failed; using browser voice.");
+        console.warn("ULTRON: Cartesia playback failed; using browser voice.");
         speakWithBrowser(text);
       };
       setSpeaking(true);
       await audio.play();
     } catch (error) {
-      console.warn("ULTRON: ElevenLabs unavailable; using browser voice.", error);
+      console.warn("ULTRON: Cartesia unavailable; using browser voice.", error);
       speakWithBrowser(text);
     }
   }
