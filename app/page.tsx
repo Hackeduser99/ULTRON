@@ -79,8 +79,31 @@ export default function Home() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [active?.messages.length, busy]);
 
+  function speakWithBrowser(text: string) {
+    if (!("speechSynthesis" in window)) {
+      setSpeaking(false);
+      console.error("ULTRON: browser speech synthesis is not supported.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find((voice) => voice.lang.toLowerCase() === "en-in")
+      ?? voices.find((voice) => voice.lang.toLowerCase().startsWith("en-"));
+    if (preferredVoice) utterance.voice = preferredVoice;
+    utterance.lang = "en-IN";
+    utterance.rate = 0.94;
+    utterance.pitch = 0.82;
+    utterance.onstart = () => setSpeaking(true);
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  }
+
   async function speak(text: string) {
     try {
+      window.speechSynthesis?.cancel();
       audioRef.current?.pause();
       if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
       const response = await fetch("/api/speech", {
@@ -90,7 +113,7 @@ export default function Home() {
       });
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || "ElevenLabs speech request failed.");
+        throw new Error(data.error || `ElevenLabs request failed (${response.status}).`);
       }
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
@@ -98,13 +121,17 @@ export default function Home() {
       const audio = new Audio(audioUrl);
       audioRef.current = audio;
       audio.onended = () => { setSpeaking(false); URL.revokeObjectURL(audioUrl); };
-      audio.onerror = () => setSpeaking(false);
+      audio.onerror = () => {
+        setSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+        console.warn("ULTRON: ElevenLabs playback failed; using browser voice.");
+        speakWithBrowser(text);
+      };
       setSpeaking(true);
       await audio.play();
     } catch (error) {
-      setSpeaking(false);
-      console.error("ULTRON voice error:", error);
-      alert(error instanceof Error ? error.message : "Could not play ULTRON's voice.");
+      console.warn("ULTRON: ElevenLabs unavailable; using browser voice.", error);
+      speakWithBrowser(text);
     }
   }
 
@@ -113,6 +140,7 @@ export default function Home() {
       if (enabled) {
         recognitionRef.current?.stop();
         audioRef.current?.pause();
+        window.speechSynthesis?.cancel();
         if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
         setListening(false);
         setSpeaking(false);
