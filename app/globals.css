@@ -43,3 +43,155 @@
 .live-pulse{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:#ff6473;box-shadow:0 0 10px #ff6473}
 .live-pulse.listening{background:#5be0a2;box-shadow:0 0 10px #5be0a2;animation:micPulse 1.1s infinite}
 .live-pulse.speaking{animation:pulse .65s infinite alternate}
+
+
+/* ULTRON // crimson command interface */
+:root{
+  --bg:#050303;--panel:#0b0607;--line:#351016;--muted:#9b6268;--text:#f7eeee;
+  --red:#ff172e;--red2:#ff5262;
+}
+html,body{background:#050303}
+.shell{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 57% 43%,rgba(130,0,13,.19),transparent 39%),
+    radial-gradient(ellipse at 88% 8%,rgba(255,0,25,.07),transparent 30%),
+    linear-gradient(135deg,#070303 0%,#0b0506 48%,#050303 100%);
+}
+.shell:before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;
+  background-image:linear-gradient(rgba(255,40,55,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,40,55,.12) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 90%);
+}
+.shell:after{
+  content:"";position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.12;
+  background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(255,30,45,.12) 4px);
+}
+.sidebar{
+  background:linear-gradient(180deg,rgba(15,5,7,.98),rgba(7,3,4,.98));
+  border-right:1px solid #4a111a;box-shadow:12px 0 45px #0008;
+}
+.brand{padding-bottom:34px}
+.brand-mark{
+  width:39px;height:39px;border-radius:4px;border:1px solid #a51627;
+  background:linear-gradient(145deg,#4a0711,#120407);
+  box-shadow:0 0 12px #ff102633,inset 0 0 15px #ff102622;
+  color:#ff3044;font-size:23px;clip-path:polygon(0 0,78% 0,100% 22%,100% 100%,22% 100%,0 78%);
+}
+.brand b{letter-spacing:4px;color:#fff}
+.brand small{color:#a34b56;letter-spacing:1.8px}
+.new-chat{border-radius:3px;border-color:#5b1721;background:linear-gradient(90deg,#21080d,#100609);color:#f5dfe1}
+.new-chat:hover{border-color:#ff3044;background:#26080e}
+.new-chat>span,.nav-icon{color:#ff243b}
+.side-label{color:#9a4b55;letter-spacing:2px}
+.nav-item{border-radius:3px;color:#e9cfd2}
+.nav-item.selected{background:linear-gradient(90deg,#3a0b13aa,transparent);border-left:2px solid #ff243b;color:#fff}
+.live-dot,.system-status i{background:#ff263c;box-shadow:0 0 10px #ff263c}
+.history-item{border-radius:2px}
+.history-item.active{background:#2a080e;color:#fff;border-left:2px solid #f22a40}
+.history-item>button:first-child{font-size:11px}
+.history-icon{color:#b34b58}
+.delete-chat{color:#ff6876}
+.sidebar-bottom{border-top-color:#4a111a}
+.avatar,.top-avatar{background:#27070d;color:#ff8c98;border:1px solid #8d1c2b;border-radius:3px;box-shadow:0 0 12px #ff19331c}
+.signout{border-radius:3px;border-color:#69202b;background:#1b080d;color:#ff8a95}
+.main-panel{position:relative}
+.topbar{
+  position:relative;z-index:1;height:62px;border-bottom:1px solid #4a111a;
+  background:linear-gradient(90deg,rgba(20,5,8,.92),rgba(8,3,4,.78));
+  box-shadow:0 8px 35px #0008;
+}
+.breadcrumb{font:10px 'DM Mono';letter-spacing:1.2px;text-transform:uppercase;color:#a76a71}
+.breadcrumb b{color:#ffb5bc}
+.breadcrumb span{color:#6f1d29}
+.system-status{color:#e68b94;font-size:9px;letter-spacing:1.5px}
+.top-avatar{font-size:11px}
+.conversation{position:relative;z-index:0}
+.welcome{width:min(850px,100%);position:relative}
+.welcome:before{
+  content:"";position:absolute;inset:4% 8% 12%;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(170,0,20,.13),transparent 65%);
+  filter:blur(25px);
+}
+.orb-wrap{height:210px;margin-bottom:12px}
+.orb{width:168px;height:168px;filter:drop-shadow(0 0 26px #ff152c30)}
+.orb-core{
+  width:66px;height:66px;border:1px solid #ff9aa4;
+  background:radial-gradient(circle at 34% 28%,#fff0f1 0%,#ff7a87 9%,#ff243d 30%,#a30019 62%,#240008 100%);
+  box-shadow:0 0 18px #ff243d,0 0 55px #e000263f,0 0 100px #a0002538,inset 0 0 20px #ffbdc455;
+  animation:corePulse 3.2s ease-in-out infinite;
+}
+.orb-ring{border-color:rgba(255,54,73,.68);box-shadow:0 0 12px #ff1e3530}
+.ring-one{animation:orbitA 12s linear infinite}
+.ring-two{border-color:rgba(255,15,42,.45);animation:orbitB 16s linear infinite}
+.ring-three{border-color:rgba(255,110,124,.52);animation:orbitC 10s linear infinite}
+@keyframes corePulse{0%,100%{transform:scale(.96);filter:brightness(.9)}50%{transform:scale(1.06);filter:brightness(1.25)}}
+@keyframes orbitA{to{transform:rotateX(65deg) rotateZ(380deg)}}
+@keyframes orbitB{to{transform:rotateX(72deg) rotateZ(325deg)}}
+@keyframes orbitC{to{transform:rotateY(70deg) rotateZ(410deg)}}
+.eyebrow{color:#e38a94;font-size:9px;letter-spacing:3px}
+.eyebrow span{background:#ff2039;box-shadow:0 0 12px #ff2039}
+h1{font-weight:600;letter-spacing:-2.5px;text-transform:uppercase;text-shadow:0 0 28px #ff18301e}
+h1 span{color:#ff243d;text-shadow:0 0 20px #ff183088}
+.welcome-sub{color:#b17d83;letter-spacing:.25px}
+.suggestions{gap:12px}
+.suggestions button{
+  min-height:88px;border-radius:3px;border:1px solid #4a141d;
+  background:linear-gradient(115deg,rgba(34,7,12,.92),rgba(12,5,7,.9));
+  box-shadow:inset 0 0 24px #ff15200a;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.suggestions button:hover{border-color:#ff3148;background:linear-gradient(115deg,#390912,#16070a);box-shadow:0 0 22px #ff10231c;transform:translateY(-2px)}
+.suggestions button>span{color:#ff344b;text-shadow:0 0 10px #ff243d66}
+.suggestions b{font:600 11px 'DM Mono';letter-spacing:.7px;text-transform:uppercase}
+.suggestions small{color:#a06b72}
+.suggestions i{color:#ff6372}
+.messages{width:min(850px,100%)}
+.message{gap:15px;margin-bottom:30px}
+.message-avatar{
+  width:34px;height:34px;border-radius:3px;border:1px solid #a31d30;
+  color:#ff5063;background:linear-gradient(145deg,#3b0912,#130508);
+  box-shadow:0 0 16px #ff1b321c;font-weight:700;
+}
+.user-message .message-content{
+  border-radius:3px 0 3px 3px;border:1px solid #52202a;
+  background:linear-gradient(120deg,#210b10,#100709);box-shadow:inset 3px 0 #9d1b2c;
+}
+.message-label{color:#b85b66;letter-spacing:2px}
+.message-text{color:#f0dfe1;font-size:13px;line-height:1.85}
+.assistant-message .message-text{padding:2px 10px 3px 0}
+.typing i{background:#ff3048;box-shadow:0 0 9px #ff3048}
+.composer-area{width:min(850px,calc(100% - 56px))}
+.composer{
+  border:1px solid #68202c;border-radius:3px;
+  background:linear-gradient(100deg,rgba(27,7,11,.98),rgba(12,5,7,.98));
+  box-shadow:0 12px 55px #0009,0 0 22px #ff10230b,inset 0 0 22px #ff102308;
+}
+.composer:focus-within{border-color:#e12a40;box-shadow:0 0 0 1px #ff304422,0 0 28px #ff1a301c}
+.composer textarea{color:#fff0f1}
+.composer textarea::placeholder{color:#a0646c}
+.composer-hint{color:#9d656d}
+.composer-hint span{border-color:#68202c;color:#ffc0c5}
+.send-button{border-radius:2px;background:linear-gradient(135deg,#ff5364,#bd071e);box-shadow:0 0 16px #ff1a303c}
+.send-button:hover:not(:disabled){filter:brightness(1.18);box-shadow:0 0 22px #ff1a3066}
+.disclaimer{color:#87535a}
+.voice-toggle,.mic-button{border-radius:2px;border-color:#66202c;background:#1d080d;color:#ff9aa4}
+.voice-toggle.active{border-color:#ff3048;background:#3a0a13;color:#fff;box-shadow:0 0 16px #ff1b3033}
+.mic-button.listening{border-color:#ff3048;background:#5a0c19;color:#fff}
+.speaking-label{color:#ff5266}
+.live-voice-status{
+  border-radius:2px;border-color:#852332;background:linear-gradient(90deg,#350a13,#170609);
+  color:#ffb0b8;box-shadow:0 0 18px #ff1a301c;
+}
+.live-voice-status button{border-radius:2px;border-color:#9d2b3b;background:#310a12;color:#ffc0c6}
+.live-pulse{background:#ff3048;box-shadow:0 0 12px #ff3048}
+.live-pulse.listening{background:#ff3048;box-shadow:0 0 12px #ff3048}
+.loading-shell{background:radial-gradient(ellipse at 50% 35%,rgba(255,20,45,.18),transparent 38%),#050303}
+@media(max-width:760px){
+  .sidebar{background:#0b0406;border-right-color:#641521}
+  .orb-wrap{height:170px}
+  .orb{width:145px;height:145px}
+  .composer-area{width:calc(100% - 30px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .orb-core,.ring-one,.ring-two,.ring-three,.typing i,.mic-button.listening,.live-pulse.listening{animation:none!important}
+}
