@@ -16,6 +16,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState("");
   const [voiceMode, setVoiceMode] = useState(false);
@@ -332,7 +333,7 @@ export default function Home() {
 
   if (loading) return <main className="loading-shell"><div className="orb-core" /><p>CONNECTING TO ULTRON...</p></main>;
 
-  return <main className="shell">
+  return <main className={sidebarCollapsed ? "shell sidebar-collapsed" : "shell"}>
     <aside className={menuOpen ? "sidebar open" : "sidebar"}>
       <div className="brand"><div className="brand-mark"><span>U</span></div><div><b>ULTRON</b><small>PERSONAL INTELLIGENCE</small></div></div>
       <button className="new-chat" onClick={newChat}><span>＋</span> New conversation <kbd>⌘ K</kbd></button>
@@ -342,7 +343,7 @@ export default function Home() {
       <div className="sidebar-bottom"><div className="profile"><div className="avatar">U</div><div className="profile-copy"><b>Owner account</b><small>{userEmail}</small></div><button className="signout" onClick={signOut} title="Sign out">↗</button></div></div>
     </aside>
     <section className="main-panel">
-      <header className="topbar"><button className="mobile-menu" onClick={() => setMenuOpen(!menuOpen)}>☰</button><div className="breadcrumb">Workspace <span>/</span> <b>Assistant</b></div><div className="top-right"><span className="system-status"><i /> CLOUD SYNC ON</span><div className="top-avatar">U</div></div></header>
+      <header className="topbar"><button className="sidebar-toggle" type="button" onClick={() => { if (window.matchMedia("(max-width: 760px)").matches) setMenuOpen(!menuOpen); else setSidebarCollapsed(!sidebarCollapsed); }} aria-label="Toggle sidebar" title="Toggle sidebar">{sidebarCollapsed ? "☰" : "⟨"}</button><div className="breadcrumb">ULTRON <span>/</span> <b>COMMAND CENTER</b></div><div className="top-right"><span className="system-status"><i /> CLOUD SYNC ON</span><div className="top-avatar">U</div></div></header>
       <div className="conversation">{!active?.messages.length ? <div className="hud-dashboard">
         <div className="hud-topline"><span>ULTRON / ARTIFICIAL INTELLIGENCE</span><span>OS 7.0 <i className="hud-live-dot"/> SYSTEM READY</span></div>
         <div className="hud-grid">
@@ -353,7 +354,7 @@ export default function Home() {
           </div>
           <div className="hud-center">
             <div className="hud-core-label"><i/> CENTRAL INTELLIGENCE <i/></div>
-            <div className="hud-reactor"><div className="reactor-ring reactor-ring-a"/><div className="reactor-ring reactor-ring-b"/><div className="reactor-ring reactor-ring-c"/><div className="reactor-crosshair"/><div className="reactor-face"><svg viewBox="0 0 240 260" role="img" aria-label="Abstract metallic ULTRON mask"><defs><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff0ef"/><stop offset=".22" stopColor="#8f7779"/><stop offset=".48" stopColor="#20191b"/><stop offset=".72" stopColor="#a68b8e"/><stop offset="1" stopColor="#171012"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M120 8 L177 28 218 92 204 190 160 244 120 258 80 244 36 190 22 92 63 28Z" fill="url(#metal)" stroke="#e0b6b8" strokeWidth="2"/><path d="M120 15 L145 48 136 104 120 120 104 104 95 48Z" fill="#252023" stroke="#b99b9d"/><path d="M35 99 L78 72 111 111 91 151 48 143Z" fill="#161113" stroke="#a68a8c" strokeWidth="3"/><path d="M205 99 L162 72 129 111 149 151 192 143Z" fill="#161113" stroke="#a68a8c" strokeWidth="3"/><path d="M43 108 L83 91 102 116 73 128Z M197 108 L157 91 138 116 167 128Z" fill="#ff243c" filter="url(#glow)"/><path d="M58 151 L104 139 120 162 136 139 182 151 165 209 120 229 75 209Z" fill="#302629" stroke="#b99b9d" strokeWidth="3"/><path d="M79 171 L111 180 120 198 129 180 161 171 151 205 120 216 89 205Z" fill="#090708" stroke="#e1b6b8" strokeWidth="2"/><path d="M96 183 L120 190 144 183 135 201 120 207 105 201Z" fill="#ff3348" filter="url(#glow)"/><path d="M62 35 L82 26 92 70 70 83Z M178 35 L158 26 148 70 170 83Z" fill="#d4b9ba" opacity=".5"/><path d="M43 157 L26 182 47 214 68 225 M197 157 L214 182 193 214 172 225" fill="none" stroke="#ff3a4d" strokeWidth="3" opacity=".7"/></svg></div><div className="reactor-caption">ULTRON <span>CORE</span></div></div>
+            <div className="hud-reactor"><div className="reactor-ring reactor-ring-a"/><div className="reactor-ring reactor-ring-b"/><div className="reactor-ring reactor-ring-c"/><div className="reactor-crosshair"/><div className="reactor-core"><div className="core-inner"/><div className="core-axis core-axis-one"/><div className="core-axis core-axis-two"/></div><div className="reactor-caption">ULTRON <span>CORE</span></div></div>
             <div className="hud-motto">INTELLIGENCE IS THE <b>ULTIMATE ADVANTAGE.</b></div>
             <div className="hud-center-sub">Awaiting your instruction.</div>
             <div className="hud-quick-actions"><button onClick={() => send(undefined,"Analyze my current priorities and recommend the best next step.")}>ANALYZE</button><button onClick={() => send(undefined,"Help me develop and build an idea.")}>BUILD</button><button onClick={() => send(undefined,"Research a topic and give me a strategic summary.")}>RESEARCH</button></div>
